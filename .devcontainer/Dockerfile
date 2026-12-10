@@ -21,7 +21,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
    && apt-get clean \
    && rm -rf /var/lib/apt/lists/*
 
-RUN kanji-config-updmap-sys ipaex
+# upLaTeX の横書きで IPAex を UniJIS-UTF16-H 経由で埋め込むと、
+# 「揃」など一部の文字が豆腐（☒）になるため、Unicode の cmap を直接使う指定に置き換える
+RUN sed -i -E 's/[[:space:]]UniJIS-(UTF16|UCS2)-H[[:space:]]/\tunicode\t/' \
+      /usr/share/texlive/texmf-dist/fonts/map/dvipdfmx/ptex-fontmaps/ipaex/uptex-ipaex.map \
+   && kanji-config-updmap-sys ipaex
 
 COPY .latexmkrc /root/.latexmkrc
 
